@@ -29,4 +29,6 @@
 - on = listen
 - emit = fire event both 
 
+- If listener [on] is server side event fire[emit] from frontend side
+- If listener [on] is on client side event fire[emit] from server side 
 

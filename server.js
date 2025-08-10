@@ -3,11 +3,17 @@ const app = require('./src/app');
 const { createServer } = require("http");
 const { Server } = require("socket.io");
 
-const generateResponse = require("./src/services/ai.service")
+const generateResponse = require("./src/services/ai.service");
+const { text } = require('stream/consumers');
 
 const httpServer = createServer(app);
 
 const io = new Server(httpServer);
+
+const chatHistory = [
+  // Here we store our history (STM)
+]
+
 
 io.on("connection", (socket) => {
   console.log("A user connected")
@@ -32,18 +38,45 @@ io.on("connection", (socket) => {
     // socket.on("ai-message", async (data)=>{
     //     const response = await generateResponse(data);
     //     console.log("AI Response ->", response);
+
+    //     socket.emit("ai-message-response", response)
     // })
 
     // for JSON format
-    socket.on("ai-message", async(data)=>{
-        console.log(data.prompt)
-        const response = await generateResponse(data.prompt);
-        console.log("AI response --> ", response)
+    // socket.on("ai-message", async(data)=>{
+    //     console.log(data.prompt)
+    //     const response = await generateResponse(data.prompt);
+    //     console.log("AI response --> ", response)
 
-        // Send to fronted / add listener event 
+    //     // Send to fronted / add listener event 
+    //     socket.emit("ai-message-response", response)
+    // })
+
+
+
+    /* With Chat history */
+
+    socket.on("ai-message", async(data) => {
+      console.log(data);
+      chatHistory.push({
+        role : "user",
+        parts: [{
+          text : data
+        }]
+      })
+      console.log(chatHistory);
+      const response = await generateResponse(chatHistory)
+      console.log(response);
+        chatHistory.push({
+          role : "model",
+          parts : [{
+            text : response
+          }]
+        })
+
         socket.emit("ai-message-response", response)
     })
-
+    
 });
 
 
